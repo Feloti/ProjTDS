@@ -1,6 +1,7 @@
 package com.newsaggregator.model.entities;
 
 import java.time.LocalDateTime;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -11,6 +12,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(
@@ -24,10 +26,12 @@ public class Favorite {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
+    @NotNull(message = "O usuário é obrigatório")
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "news_id", nullable = false)
+    @NotNull(message = "A notícia é obrigatória")
     private News news;
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -60,3 +64,4 @@ public class Favorite {
         return createdAt;
     }
 }
+

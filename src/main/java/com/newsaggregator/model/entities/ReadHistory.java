@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "read_history")
@@ -20,15 +21,18 @@ public class ReadHistory {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull(message = "O usuário é obrigatório")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @NotNull(message = "A notícia é obrigatória")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "news_id", nullable = false)
     private News news;
 
     @Column(name = "read_at", nullable = false)
+    @NotNull(message = "A data de leitura é obrigatória")
     private LocalDateTime readAt = LocalDateTime.now();
 
     public ReadHistory() {
@@ -62,3 +66,4 @@ public class ReadHistory {
         this.readAt = readAt;
     }
 }
+

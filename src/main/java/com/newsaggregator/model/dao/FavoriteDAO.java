@@ -2,11 +2,14 @@ package com.newsaggregator.model.dao;
 
 import java.util.List;
 import java.util.Optional;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
+
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+
 import com.newsaggregator.model.entities.Favorite;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 @Repository
 public class FavoriteDAO {
@@ -41,5 +44,23 @@ public class FavoriteDAO {
         return entityManager
             .createQuery("SELECT f FROM Favorite f", Favorite.class)
             .getResultList();
+    }
+
+    public List<Favorite> findByUserId(Long userId) {
+        return entityManager
+            //.createQuery("SELECT f FROM Favorite f WHERE f.user.id = :userId", Favorite.class)
+            .createQuery("SELECT f FROM Favorite f JOIN FETCH f.news n JOIN FETCH n.category JOIN FETCH n.source "
+                + "WHERE f.user.id = :userId ORDER BY f.createdAt DESC, f.id DESC", Favorite.class)
+            .setParameter("userId", userId)
+            .getResultList();
+    }
+
+    public Optional<Favorite> findByUserIdAndNewsId(Long userId, Long newsId) {
+        List<Favorite> favorites = entityManager
+            .createQuery("SELECT f FROM Favorite f WHERE f.user.id = :userId AND f.news.id = :newsId", Favorite.class)
+            .setParameter("userId", userId)
+            .setParameter("newsId", newsId)
+            .getResultList();
+        return favorites.stream().findFirst();
     }
 }
