@@ -1,0 +1,169 @@
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './auth/AuthContext';
+import { LoginPage } from './auth/LoginPage';
+import { PrivateRoute } from './auth/PrivateRoute';
+import { Navbar } from './components/Navbar';
+import { ForbiddenPage } from './pages/ForbiddenPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+
+function Layout() {
+  return (
+    <>
+      <Navbar />
+      <main>
+        <Outlet />
+      </main>
+    </>
+  );
+}
+
+function HomeRedirect() {
+  const { hasPermission } = useAuth();
+  return <Navigate to={hasPermission('ROLE_PERSONAL_AREA') ? '/feed' : '/news'} replace />;
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+
+          <Route element={<Layout />}>
+            <Route
+              path="/"
+              element={
+                <PrivateRoute>
+                  <HomeRedirect />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/feed"
+              element={
+                <PrivateRoute roles={['ROLE_PERSONAL_AREA']}>
+                  <h1>Feed</h1>
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/news"
+              element={
+                <PrivateRoute roles={['ROLE_SEARCH_NEWS']}>
+                  <h1>Notícias</h1>
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/news/new"
+              element={
+                <PrivateRoute roles={['ROLE_REGISTER_NEWS']}>
+                  <h1>Nova notícia</h1>
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/news/:id"
+              element={
+                <PrivateRoute roles={['ROLE_REGISTER_NEWS']}>
+                  <h1>Editar notícia</h1>
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/categories"
+              element={
+                <PrivateRoute roles={['ROLE_SEARCH_CATEGORY']}>
+                  <h1>Categorias</h1>
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/categories/new"
+              element={
+                <PrivateRoute roles={['ROLE_REGISTER_CATEGORY']}>
+                  <h1>Nova categoria</h1>
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/categories/:id"
+              element={
+                <PrivateRoute roles={['ROLE_REGISTER_CATEGORY']}>
+                  <h1>Editar categoria</h1>
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/sources"
+              element={
+                <PrivateRoute roles={['ROLE_SEARCH_SOURCE']}>
+                  <h1>Fontes</h1>
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/sources/new"
+              element={
+                <PrivateRoute roles={['ROLE_REGISTER_SOURCE']}>
+                  <h1>Nova fonte</h1>
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/sources/:id"
+              element={
+                <PrivateRoute roles={['ROLE_REGISTER_SOURCE']}>
+                  <h1>Editar fonte</h1>
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/favorites"
+              element={
+                <PrivateRoute roles={['ROLE_PERSONAL_AREA']}>
+                  <h1>Favoritos</h1>
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/history"
+              element={
+                <PrivateRoute roles={['ROLE_PERSONAL_AREA']}>
+                  <h1>Histórico</h1>
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/preferences"
+              element={
+                <PrivateRoute roles={['ROLE_PERSONAL_AREA']}>
+                  <h1>Preferências</h1>
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/import"
+              element={
+                <PrivateRoute roles={['ROLE_IMPORT_NEWS']}>
+                  <h1>Importar notícias</h1>
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/forbidden"
+              element={
+                <PrivateRoute>
+                  <ForbiddenPage />
+                </PrivateRoute>
+              }
+            />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
+
+export default App;
