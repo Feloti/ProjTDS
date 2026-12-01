@@ -1,8 +1,11 @@
+
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { LoginPage } from './auth/LoginPage';
 import { PrivateRoute } from './auth/PrivateRoute';
 import { Navbar } from './components/Navbar';
+import { CategoryRegister } from './pages/categories/CategoryRegister';
+import { CategorySearch } from './pages/categories/CategorySearch';
 import { ForbiddenPage } from './pages/ForbiddenPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -74,7 +77,7 @@ function App() {
               path="/categories"
               element={
                 <PrivateRoute roles={['ROLE_SEARCH_CATEGORY']}>
-                  <h1>Categorias</h1>
+                  <CategorySearch />
                 </PrivateRoute>
               }
             />
@@ -82,7 +85,7 @@ function App() {
               path="/categories/new"
               element={
                 <PrivateRoute roles={['ROLE_REGISTER_CATEGORY']}>
-                  <h1>Nova categoria</h1>
+                  <CategoryRegister />
                 </PrivateRoute>
               }
             />
@@ -90,7 +93,7 @@ function App() {
               path="/categories/:id"
               element={
                 <PrivateRoute roles={['ROLE_REGISTER_CATEGORY']}>
-                  <h1>Editar categoria</h1>
+                  <CategoryRegister />
                 </PrivateRoute>
               }
             />
