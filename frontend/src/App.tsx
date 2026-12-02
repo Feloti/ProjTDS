@@ -7,6 +7,8 @@ import { Navbar } from './components/Navbar';
 import { CategoryRegister } from './pages/categories/CategoryRegister';
 import { CategorySearch } from './pages/categories/CategorySearch';
 import { ForbiddenPage } from './pages/ForbiddenPage';
+import { NewsRegister } from './pages/news/NewsRegister';
+import { NewsSearch } from './pages/news/NewsSearch';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SourceRegister } from './pages/sources/SourceRegister';
 import { SourceSearch } from './pages/sources/SourceSearch';
@@ -55,7 +57,7 @@ function App() {
               path="/news"
               element={
                 <PrivateRoute roles={['ROLE_SEARCH_NEWS']}>
-                  <h1>Notícias</h1>
+                  <NewsSearch />
                 </PrivateRoute>
               }
             />
@@ -63,7 +65,7 @@ function App() {
               path="/news/new"
               element={
                 <PrivateRoute roles={['ROLE_REGISTER_NEWS']}>
-                  <h1>Nova notícia</h1>
+                  <NewsRegister />
                 </PrivateRoute>
               }
             />
@@ -71,7 +73,7 @@ function App() {
               path="/news/:id"
               element={
                 <PrivateRoute roles={['ROLE_REGISTER_NEWS']}>
-                  <h1>Editar notícia</h1>
+                  <NewsRegister />
                 </PrivateRoute>
               }
             />
