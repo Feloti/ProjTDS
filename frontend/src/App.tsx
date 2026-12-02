@@ -6,10 +6,14 @@ import { PrivateRoute } from './auth/PrivateRoute';
 import { Navbar } from './components/Navbar';
 import { CategoryRegister } from './pages/categories/CategoryRegister';
 import { CategorySearch } from './pages/categories/CategorySearch';
+import { FavoritesPage } from './pages/favorites/FavoritesPage';
+import { FeedPage } from './pages/feed/FeedPage';
 import { ForbiddenPage } from './pages/ForbiddenPage';
+import { HistoryPage } from './pages/history/HistoryPage';
 import { NewsRegister } from './pages/news/NewsRegister';
 import { NewsSearch } from './pages/news/NewsSearch';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { PreferencesPage } from './pages/preferences/PreferencesPage';
 import { SourceRegister } from './pages/sources/SourceRegister';
 import { SourceSearch } from './pages/sources/SourceSearch';
 
@@ -49,7 +53,7 @@ function App() {
               path="/feed"
               element={
                 <PrivateRoute roles={['ROLE_PERSONAL_AREA']}>
-                  <h1>Feed</h1>
+                  <FeedPage />
                 </PrivateRoute>
               }
             />
@@ -129,7 +133,7 @@ function App() {
               path="/favorites"
               element={
                 <PrivateRoute roles={['ROLE_PERSONAL_AREA']}>
-                  <h1>Favoritos</h1>
+                  <FavoritesPage />
                 </PrivateRoute>
               }
             />
@@ -137,7 +141,7 @@ function App() {
               path="/history"
               element={
                 <PrivateRoute roles={['ROLE_PERSONAL_AREA']}>
-                  <h1>Histórico</h1>
+                  <HistoryPage />
                 </PrivateRoute>
               }
             />
@@ -145,7 +149,7 @@ function App() {
               path="/preferences"
               element={
                 <PrivateRoute roles={['ROLE_PERSONAL_AREA']}>
-                  <h1>Preferências</h1>
+                  <PreferencesPage />
                 </PrivateRoute>
               }
             />
