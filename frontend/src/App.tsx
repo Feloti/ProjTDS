@@ -8,6 +8,8 @@ import { CategoryRegister } from './pages/categories/CategoryRegister';
 import { CategorySearch } from './pages/categories/CategorySearch';
 import { ForbiddenPage } from './pages/ForbiddenPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { SourceRegister } from './pages/sources/SourceRegister';
+import { SourceSearch } from './pages/sources/SourceSearch';
 
 function Layout() {
   return (
@@ -101,7 +103,7 @@ function App() {
               path="/sources"
               element={
                 <PrivateRoute roles={['ROLE_SEARCH_SOURCE']}>
-                  <h1>Fontes</h1>
+                  <SourceSearch />
                 </PrivateRoute>
               }
             />
@@ -109,7 +111,7 @@ function App() {
               path="/sources/new"
               element={
                 <PrivateRoute roles={['ROLE_REGISTER_SOURCE']}>
-                  <h1>Nova fonte</h1>
+                  <SourceRegister />
                 </PrivateRoute>
               }
             />
@@ -117,7 +119,7 @@ function App() {
               path="/sources/:id"
               element={
                 <PrivateRoute roles={['ROLE_REGISTER_SOURCE']}>
-                  <h1>Editar fonte</h1>
+                  <SourceRegister />
                 </PrivateRoute>
               }
             />
