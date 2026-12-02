@@ -1,5 +1,5 @@
 import http from './http';
-import type { News, NewsFilter, NewsInput, Page } from '../types/model';
+import type { ImportResult, News, NewsFilter, NewsInput, Page } from '../types/model';
 
 export function buildNewsSearchParams(
   filter: NewsFilter,
@@ -55,4 +55,10 @@ export async function update(id: number, data: NewsInput): Promise<News> {
 
 export async function remove(id: number): Promise<void> {
   await http.delete(`/news/${id}`);
+}
+
+export async function importNews(category?: string): Promise<ImportResult> {
+  const params = category ? { category } : undefined;
+  const response = await http.post<ImportResult>('/news/import', null, { params });
+  return response.data;
 }

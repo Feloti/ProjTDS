@@ -10,6 +10,7 @@ import { FavoritesPage } from './pages/favorites/FavoritesPage';
 import { FeedPage } from './pages/feed/FeedPage';
 import { ForbiddenPage } from './pages/ForbiddenPage';
 import { HistoryPage } from './pages/history/HistoryPage';
+import { NewsImport } from './pages/import/NewsImport';
 import { NewsRegister } from './pages/news/NewsRegister';
 import { NewsSearch } from './pages/news/NewsSearch';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -157,7 +158,7 @@ function App() {
               path="/import"
               element={
                 <PrivateRoute roles={['ROLE_IMPORT_NEWS']}>
-                  <h1>Importar notícias</h1>
+                  <NewsImport />
                 </PrivateRoute>
               }
             />
