@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { SyntheticEvent } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import * as categoryApi from '../../api/categoryApi';
 import * as userApi from '../../api/userApi';
 import { useAuth } from '../../auth/AuthContext';
+import { PageHeader } from '../../components/PageHeader';
+import { StateMessage } from '../../components/StateMessage';
 import type { Category } from '../../types/model';
 import { handleError } from '../../utils/handleError';
 
@@ -82,29 +85,33 @@ export function PreferencesPage() {
   }
 
   return (
-    <div>
-      <h1>Preferências</h1>
+    <div className="page">
+      <PageHeader title="Preferências" />
 
-      {loading && <p>Carregando...</p>}
+      {loading && <StateMessage message="Carregando" loading />}
 
-      {!loading && categories.length === 0 && <p>Nenhum registro encontrado.</p>}
+      {!loading && categories.length === 0 && (
+        <StateMessage message="Nenhuma categoria ativa" icon={SlidersHorizontal} />
+      )}
 
       {!loading && categories.length > 0 && (
-        <form onSubmit={handleSubmit}>
-          {categories.map((category) => (
-            <div key={category.id}>
-              <input
-                id={`category-${category.id}`}
-                type="checkbox"
-                checked={selectedIds.includes(category.id)}
-                onChange={() => toggleCategory(category.id)}
-              />{' '}
-              <label htmlFor={`category-${category.id}`}>{category.name}</label>
-            </div>
-          ))}
-          <div>
-            <button type="submit" disabled={saving}>
-              {saving ? 'Carregando...' : 'Salvar'}
+        <form className="card pref-form" onSubmit={handleSubmit}>
+          <div className="pref-grid">
+            {categories.map((category) => (
+              <div key={category.id} className="pref-item">
+                <input
+                  id={`category-${category.id}`}
+                  type="checkbox"
+                  checked={selectedIds.includes(category.id)}
+                  onChange={() => toggleCategory(category.id)}
+                />
+                <label htmlFor={`category-${category.id}`}>{category.name}</label>
+              </div>
+            ))}
+          </div>
+          <div className="form-actions">
+            <button className="btn btn-primary" type="submit" disabled={saving}>
+              {saving ? 'Carregando' : 'Salvar'}
             </button>
           </div>
         </form>

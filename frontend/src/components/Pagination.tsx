@@ -10,17 +10,21 @@ export function Pagination({ page, totalPages, onPageChange }: PaginationProps) 
   }
 
   return (
-    <div>
+    <div className="pagination">
       <button
         type="button"
+        className="btn btn-secondary btn-sm"
         disabled={page <= 0}
         onClick={() => onPageChange(page - 1)}
       >
         Anterior
       </button>
-      {' '}Página {page + 1} de {totalPages}{' '}
+      <span className="pagination-info">
+        Página {page + 1} de {totalPages}
+      </span>
       <button
         type="button"
+        className="btn btn-secondary btn-sm"
         disabled={page + 1 >= totalPages}
         onClick={() => onPageChange(page + 1)}
       >

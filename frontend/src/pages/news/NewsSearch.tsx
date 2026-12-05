@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Bookmark, Inbox, Pencil, Plus, Trash2 } from 'lucide-react';
 import * as newsApi from '../../api/newsApi';
 import * as userApi from '../../api/userApi';
 import { useAuth } from '../../auth/AuthContext';
 import { NewsFilterForm } from '../../components/NewsFilterForm';
 import { NewsRow } from '../../components/NewsRow';
+import { PageHeader } from '../../components/PageHeader';
 import { Pagination } from '../../components/Pagination';
+import { StateMessage } from '../../components/StateMessage';
 import type { News, NewsFilter, Page } from '../../types/model';
 import { handleError } from '../../utils/handleError';
 
@@ -38,7 +41,7 @@ export function NewsSearch() {
           setFavoriteIds(new Set(favorites.map((item) => item.id)));
         }
       } catch {
-        // Evita duplicar alerta caso a pesquisa principal já falhe
+        return;
       }
     }
 
@@ -84,9 +87,7 @@ export function NewsSearch() {
     if (!hasPersonalArea || userId === null) {
       return;
     }
-    void userApi.registerRead(userId, news.id).catch(() => {
-      // Não bloqueia a navegação para o link caso o registro falhe
-    });
+    void userApi.registerRead(userId, news.id).catch(() => undefined);
   }
 
   async function handleToggleFavorite(newsId: number) {
@@ -134,61 +135,101 @@ export function NewsSearch() {
   }
 
   return (
-    <div>
-      <h1>Notícias</h1>
-
-      {canRegister && (
-        <p>
-          <Link to="/news/new">Nova notícia</Link>
-        </p>
-      )}
+    <div className="page">
+      <PageHeader
+        title="Notícias"
+        action={
+          canRegister ? (
+            <Link className="btn btn-primary" to="/news/new">
+              <Plus size={16} strokeWidth={2} />
+              Nova notícia
+            </Link>
+          ) : undefined
+        }
+      />
 
       <NewsFilterForm onFilter={handleFilter} />
 
-      {loading && <p>Carregando...</p>}
+      {loading && <StateMessage message="Carregando" loading />}
 
       {!loading && pageData && pageData.content.length === 0 && (
-        <p>Nenhum registro encontrado.</p>
+        <StateMessage message="Nenhum registro encontrado" icon={Inbox} />
       )}
 
       {!loading && pageData && pageData.content.length > 0 && (
         <>
-          <table>
-            <thead>
-              <tr>
-                <th>Título</th>
-                <th>Fonte</th>
-                <th>Categoria</th>
-                <th>Data</th>
-                {canManage && <th>Ações</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {pageData.content.map((news) => (
-                <NewsRow
-                  key={news.id}
-                  news={news}
-                  onRead={hasPersonalArea ? handleRead : undefined}
-                >
-                  {canManage ? (
-                    <>
-                      {hasPersonalArea && (
-                        <button type="button" onClick={() => handleToggleFavorite(news.id)}>
-                          {favoriteIds.has(news.id) ? 'Desfavoritar' : 'Favoritar'}
-                        </button>
-                      )}{' '}
-                      {canRegister && <Link to={`/news/${news.id}`}>Editar</Link>}{' '}
-                      {canRemove && (
-                        <button type="button" onClick={() => handleDelete(news)}>
-                          Excluir
-                        </button>
-                      )}
-                    </>
-                  ) : undefined}
-                </NewsRow>
-              ))}
-            </tbody>
-          </table>
+          <div className="card card--flush table-wrap news-table-card">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Título</th>
+                  <th>Fonte</th>
+                  <th>Categoria</th>
+                  <th className="th-date">Data</th>
+                  {canManage && <th className="th-actions">Ações</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {pageData.content.map((news) => {
+                  const isFavorite = favoriteIds.has(news.id);
+                  return (
+                    <NewsRow
+                      key={news.id}
+                      news={news}
+                      onRead={hasPersonalArea ? handleRead : undefined}
+                    >
+                      {canManage ? (
+                        <>
+                          {hasPersonalArea && (
+                            <button
+                              type="button"
+                              className={
+                                isFavorite
+                                  ? 'btn-table-action btn-table-action--icon btn-table-action--active'
+                                  : 'btn-table-action btn-table-action--icon'
+                              }
+                              aria-label={isFavorite ? 'Desfavoritar' : 'Favoritar'}
+                              aria-pressed={isFavorite}
+                              title={isFavorite ? 'Desfavoritar' : 'Favoritar'}
+                              onClick={() => handleToggleFavorite(news.id)}
+                            >
+                              <Bookmark
+                                size={15}
+                                strokeWidth={1.75}
+                                fill={isFavorite ? 'currentColor' : 'none'}
+                                aria-hidden="true"
+                              />
+                            </button>
+                          )}
+                          {canRegister && (
+                            <Link
+                              className="btn-table-action btn-table-action--icon"
+                              to={`/news/${news.id}`}
+                              aria-label={`Editar ${news.title}`}
+                              title="Editar"
+                            >
+                              <Pencil size={15} strokeWidth={1.75} aria-hidden="true" />
+                            </Link>
+                          )}
+                          {canRemove && (
+                            <button
+                              type="button"
+                              className="btn-table-action btn-table-action--icon btn-table-action--danger"
+                              aria-label={`Excluir ${news.title}`}
+                              title="Excluir"
+                              onClick={() => handleDelete(news)}
+                            >
+                              <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
+                            </button>
+                          )}
+                        </>
+                      ) : undefined}
+                    </NewsRow>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
 
           <Pagination
             page={pageData.page}

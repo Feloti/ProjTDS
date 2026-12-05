@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import * as categoryApi from '../../api/categoryApi';
+import { PageHeader } from '../../components/PageHeader';
+import { StateMessage } from '../../components/StateMessage';
 import { handleError } from '../../utils/handleError';
 
 export function CategoryRegister() {
@@ -73,16 +75,17 @@ export function CategoryRegister() {
   }
 
   return (
-    <div>
-      <h1>{isEditing ? 'Editar categoria' : 'Nova categoria'}</h1>
+    <div className="page">
+      <PageHeader title={isEditing ? 'Editar categoria' : 'Nova categoria'} />
 
       {loading ? (
-        <p>Carregando...</p>
+        <StateMessage message="Carregando" loading />
       ) : (
-        <form onSubmit={handleSubmit}>
-          <div>
+        <form className="card form" onSubmit={handleSubmit}>
+          <div className="field">
             <label htmlFor="name">Nome</label>
             <input
+              className="input"
               id="name"
               type="text"
               value={name}
@@ -91,20 +94,22 @@ export function CategoryRegister() {
               required
             />
           </div>
-          <div>
-            <label htmlFor="active">Ativo</label>
+          <div className="field field--check">
             <input
               id="active"
               type="checkbox"
               checked={active}
               onChange={(event) => setActive(event.target.checked)}
             />
+            <label htmlFor="active">Categoria ativa</label>
           </div>
-          <div>
-            <button type="submit" disabled={saving}>
-              {saving ? 'Carregando...' : 'Salvar'}
-            </button>{' '}
-            <Link to="/categories">Cancelar</Link>
+          <div className="form-actions">
+            <button className="btn btn-primary" type="submit" disabled={saving}>
+              {saving ? 'Carregando' : 'Salvar'}
+            </button>
+            <Link className="link-cancel" to="/categories">
+              Cancelar
+            </Link>
           </div>
         </form>
       )}

@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Bookmark, Newspaper } from 'lucide-react';
 import * as userApi from '../../api/userApi';
 import { useAuth } from '../../auth/AuthContext';
 import { NewsFilterForm } from '../../components/NewsFilterForm';
 import { NewsRow } from '../../components/NewsRow';
+import { PageHeader } from '../../components/PageHeader';
 import { Pagination } from '../../components/Pagination';
+import { StateMessage } from '../../components/StateMessage';
 import type { News, NewsFilter, Page } from '../../types/model';
 import { handleError } from '../../utils/handleError';
 
@@ -30,7 +33,7 @@ export function FeedPage() {
           setFavoriteIds(new Set(favorites.map((item) => item.id)));
         }
       } catch {
-        // Evita duplicar alerta caso o carregamento do feed já falhe
+        return;
       }
     }
 
@@ -81,9 +84,7 @@ export function FeedPage() {
     if (userId === null) {
       return;
     }
-    void userApi.registerRead(userId, news.id).catch(() => {
-      // Não bloqueia a navegação para o link caso o registro falhe
-    });
+    void userApi.registerRead(userId, news.id).catch(() => undefined);
   }
 
   async function handleToggleFavorite(newsId: number) {
@@ -114,39 +115,60 @@ export function FeedPage() {
   }
 
   return (
-    <div>
-      <h1>Feed</h1>
+    <div className="page">
+      <PageHeader title="Feed" />
 
       <NewsFilterForm onFilter={handleFilter} />
 
-      {loading && <p>Carregando...</p>}
+      {loading && <StateMessage message="Carregando" loading />}
 
       {!loading && pageData && pageData.content.length === 0 && (
-        <p>Nenhum registro encontrado.</p>
+        <StateMessage message="Nenhuma notícia no seu feed ainda" icon={Newspaper} />
       )}
 
       {!loading && pageData && pageData.content.length > 0 && (
         <>
-          <table>
-            <thead>
-              <tr>
-                <th>Título</th>
-                <th>Fonte</th>
-                <th>Categoria</th>
-                <th>Data</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pageData.content.map((news) => (
-                <NewsRow key={news.id} news={news} onRead={handleRead}>
-                  <button type="button" onClick={() => handleToggleFavorite(news.id)}>
-                    {favoriteIds.has(news.id) ? 'Desfavoritar' : 'Favoritar'}
-                  </button>
-                </NewsRow>
-              ))}
-            </tbody>
-          </table>
+          <div className="card card--flush table-wrap news-table-card">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Título</th>
+                  <th>Fonte</th>
+                  <th>Categoria</th>
+                  <th className="th-date">Data</th>
+                  <th className="th-actions">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageData.content.map((news) => {
+                  const isFavorite = favoriteIds.has(news.id);
+                  return (
+                    <NewsRow key={news.id} news={news} onRead={handleRead}>
+                      <button
+                        type="button"
+                        className={
+                          isFavorite
+                            ? 'btn-table-action btn-table-action--icon btn-table-action--active'
+                            : 'btn-table-action btn-table-action--icon'
+                        }
+                        aria-label={isFavorite ? 'Desfavoritar' : 'Favoritar'}
+                        aria-pressed={isFavorite}
+                        title={isFavorite ? 'Desfavoritar' : 'Favoritar'}
+                        onClick={() => handleToggleFavorite(news.id)}
+                      >
+                        <Bookmark
+                          size={15}
+                          strokeWidth={1.75}
+                          fill={isFavorite ? 'currentColor' : 'none'}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </NewsRow>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
 
           <Pagination
             page={pageData.page}

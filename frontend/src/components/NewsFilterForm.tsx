@@ -72,19 +72,22 @@ export function NewsFilterForm({ onFilter }: NewsFilterFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <div>
+    <form className="filter-bar card" onSubmit={handleSubmit}>
+      <div className="filter-field">
         <label htmlFor="filter-title">Título</label>
         <input
+          className="input"
           id="filter-title"
           type="text"
+          placeholder="Buscar por título"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
       </div>
-      <div>
+      <div className="filter-field">
         <label htmlFor="filter-category">Categoria</label>
         <select
+          className="select"
           id="filter-category"
           value={categoryId}
           onChange={(event) => setCategoryId(event.target.value)}
@@ -97,9 +100,10 @@ export function NewsFilterForm({ onFilter }: NewsFilterFormProps) {
           ))}
         </select>
       </div>
-      <div>
+      <div className="filter-field">
         <label htmlFor="filter-source">Fonte</label>
         <select
+          className="select"
           id="filter-source"
           value={sourceId}
           onChange={(event) => setSourceId(event.target.value)}
@@ -112,27 +116,31 @@ export function NewsFilterForm({ onFilter }: NewsFilterFormProps) {
           ))}
         </select>
       </div>
-      <div>
+      <div className="filter-field">
         <label htmlFor="filter-start-date">Data inicial</label>
         <input
+          className="input"
           id="filter-start-date"
           type="date"
           value={startDate}
           onChange={(event) => setStartDate(event.target.value)}
         />
       </div>
-      <div>
+      <div className="filter-field">
         <label htmlFor="filter-end-date">Data final</label>
         <input
+          className="input"
           id="filter-end-date"
           type="date"
           value={endDate}
           onChange={(event) => setEndDate(event.target.value)}
         />
       </div>
-      <div>
-        <button type="submit">Filtrar</button>{' '}
-        <button type="button" onClick={handleClear}>
+      <div className="filter-actions">
+        <button type="submit" className="btn btn-secondary">
+          Filtrar
+        </button>
+        <button type="button" className="btn btn-quiet" onClick={handleClear}>
           Limpar
         </button>
       </div>

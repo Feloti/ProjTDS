@@ -62,3 +62,6 @@ export async function importNews(category?: string): Promise<ImportResult> {
   const response = await http.post<ImportResult>('/news/import', null, { params });
   return response.data;
 }
+
+
+

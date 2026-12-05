@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Pencil, Plus, Tag, Trash2 } from 'lucide-react';
 import * as categoryApi from '../../api/categoryApi';
 import { useAuth } from '../../auth/AuthContext';
+import { PageHeader } from '../../components/PageHeader';
+import { StateMessage } from '../../components/StateMessage';
 import type { Category } from '../../types/model';
 import { handleError } from '../../utils/handleError';
 
@@ -56,47 +59,79 @@ export function CategorySearch() {
   }
 
   return (
-    <div>
-      <h1>Categorias</h1>
+    <div className="page">
+      <PageHeader
+        title="Categorias"
+        action={
+          canRegister ? (
+            <Link className="btn btn-primary" to="/categories/new">
+              <Plus size={16} strokeWidth={2} />
+              Nova categoria
+            </Link>
+          ) : undefined
+        }
+      />
 
-      {canRegister && (
-        <p>
-          <Link to="/categories/new">Nova categoria</Link>
-        </p>
+      {loading && <StateMessage message="Carregando" loading />}
+
+      {!loading && categories.length === 0 && (
+        <StateMessage message="Nenhum registro encontrado" icon={Tag} />
       )}
 
-      {loading && <p>Carregando...</p>}
-
-      {!loading && categories.length === 0 && <p>Nenhum registro encontrado.</p>}
-
       {!loading && categories.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>Ativo</th>
-              {canManage && <th>Ações</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {categories.map((category) => (
-              <tr key={category.id}>
-                <td>{category.name}</td>
-                <td>{category.active ? 'Sim' : 'Não'}</td>
-                {canManage && (
-                  <td>
-                    {canRegister && <Link to={`/categories/${category.id}`}>Editar</Link>}{' '}
-                    {canRemove && (
-                      <button type="button" onClick={() => handleDelete(category)}>
-                        Excluir
-                      </button>
-                    )}
-                  </td>
-                )}
+        <div className="card card--flush table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Ativo</th>
+                {canManage && <th className="th-actions">Ações</th>}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {categories.map((category) => (
+                <tr key={category.id}>
+                  <td className="cell-title">{category.name}</td>
+                  <td>
+                    <span
+                      className={category.active ? 'status status--on' : 'status'}
+                    >
+                      <span className="status-dot" aria-hidden="true" />
+                      {category.active ? 'Sim' : 'Não'}
+                    </span>
+                  </td>
+                  {canManage && (
+                    <td className="cell-actions">
+                      <div className="row-actions">
+                        {canRegister && (
+                          <Link
+                            className="btn-quiet btn-quiet--icon"
+                            to={`/categories/${category.id}`}
+                            aria-label={`Editar ${category.name}`}
+                            title="Editar"
+                          >
+                            <Pencil size={15} strokeWidth={1.75} aria-hidden="true" />
+                          </Link>
+                        )}
+                        {canRemove && (
+                          <button
+                            type="button"
+                            className="btn-quiet btn-quiet--icon btn-quiet--danger"
+                            aria-label={`Excluir ${category.name}`}
+                            title="Excluir"
+                            onClick={() => handleDelete(category)}
+                          >
+                            <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

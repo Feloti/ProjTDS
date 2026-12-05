@@ -11,6 +11,13 @@ export async function login(email: string, password: string): Promise<TokenRespo
   return response.data;
 }
 
+export async function register(name: string, email: string, password: string): Promise<void> {
+  await http.post('/auth/register', { name, email, password });
+}
+
 export async function logout(): Promise<void> {
   await http.delete('/tokens/revoke');
 }
+
+
+

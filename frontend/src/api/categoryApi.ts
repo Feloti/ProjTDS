@@ -29,3 +29,6 @@ export async function update(id: number, data: CategoryInput): Promise<Category>
 export async function remove(id: number): Promise<void> {
   await http.delete(`/categories/${id}`);
 }
+
+
+

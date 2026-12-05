@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import * as newsApi from '../../api/newsApi';
+import { PageHeader } from '../../components/PageHeader';
+import { StateMessage } from '../../components/StateMessage';
 import type { ImportResult } from '../../types/model';
 import { handleError } from '../../utils/handleError';
 
@@ -36,13 +38,14 @@ export function NewsImport() {
   }
 
   return (
-    <div>
-      <h1>Importar notícias</h1>
+    <div className="page">
+      <PageHeader title="Importar notícias" />
 
-      <form onSubmit={handleSubmit}>
-        <div>
+      <form className="card import-form" onSubmit={handleSubmit}>
+        <div className="field">
           <label htmlFor="import-category">Categoria</label>
           <select
+            className="select"
             id="import-category"
             value={category}
             onChange={(event) => setCategory(event.target.value)}
@@ -56,25 +59,35 @@ export function NewsImport() {
             ))}
           </select>
         </div>
-        <div>
-          <button type="submit" disabled={loading}>
-            Importar
+        <div className="form-actions">
+          <button className="btn btn-primary" type="submit" disabled={loading}>
+            {loading ? 'Carregando' : 'Importar'}
           </button>
         </div>
       </form>
 
-      {loading && <p>Carregando...</p>}
+      {loading && <StateMessage message="Importando notícias" loading />}
 
       {result && (
-        <div>
-          <p>Importadas: {result.imported}</p>
-          <p>Ignoradas: {result.skipped}</p>
+        <div className="card import-result">
+          <div className="stat-row">
+            <div className="stat">
+              <span className="stat-value">{result.imported}</span>
+              <span className="stat-label">Importadas</span>
+            </div>
+            <div className="stat">
+              <span className="stat-value">{result.skipped}</span>
+              <span className="stat-label">Ignoradas</span>
+            </div>
+          </div>
           {result.messages.length > 0 && (
-            <div>
-              <p>Mensagens:</p>
-              {result.messages.map((message, index) => (
-                <p key={index}>{message}</p>
-              ))}
+            <div className="import-messages">
+              <p className="import-messages-title">Mensagens</p>
+              <ul>
+                {result.messages.map((message, index) => (
+                  <li key={index}>{message}</li>
+                ))}
+              </ul>
             </div>
           )}
         </div>

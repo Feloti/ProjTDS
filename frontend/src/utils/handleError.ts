@@ -36,3 +36,6 @@ export function handleError(error: unknown): void {
 
   alert('Ocorreu um erro inesperado.');
 }
+
+
+

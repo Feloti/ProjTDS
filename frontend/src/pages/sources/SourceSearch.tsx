@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Globe, Pencil, Plus, Trash2 } from 'lucide-react';
 import * as sourceApi from '../../api/sourceApi';
 import { useAuth } from '../../auth/AuthContext';
+import { PageHeader } from '../../components/PageHeader';
+import { StateMessage } from '../../components/StateMessage';
 import type { Source } from '../../types/model';
 import { handleError } from '../../utils/handleError';
 
@@ -56,49 +59,81 @@ export function SourceSearch() {
   }
 
   return (
-    <div>
-      <h1>Fontes</h1>
+    <div className="page">
+      <PageHeader
+        title="Fontes"
+        action={
+          canRegister ? (
+            <Link className="btn btn-primary" to="/sources/new">
+              <Plus size={16} strokeWidth={2} />
+              Nova fonte
+            </Link>
+          ) : undefined
+        }
+      />
 
-      {canRegister && (
-        <p>
-          <Link to="/sources/new">Nova fonte</Link>
-        </p>
+      {loading && <StateMessage message="Carregando" loading />}
+
+      {!loading && sources.length === 0 && (
+        <StateMessage message="Nenhum registro encontrado" icon={Globe} />
       )}
 
-      {loading && <p>Carregando...</p>}
-
-      {!loading && sources.length === 0 && <p>Nenhum registro encontrado.</p>}
-
       {!loading && sources.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>URL</th>
-              <th>Ativo</th>
-              {canManage && <th>Ações</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {sources.map((source) => (
-              <tr key={source.id}>
-                <td>{source.name}</td>
-                <td>{source.url}</td>
-                <td>{source.active ? 'Sim' : 'Não'}</td>
-                {canManage && (
-                  <td>
-                    {canRegister && <Link to={`/sources/${source.id}`}>Editar</Link>}{' '}
-                    {canRemove && (
-                      <button type="button" onClick={() => handleDelete(source)}>
-                        Excluir
-                      </button>
-                    )}
-                  </td>
-                )}
+        <div className="card card--flush table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>URL</th>
+                <th>Ativo</th>
+                {canManage && <th className="th-actions">Ações</th>}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {sources.map((source) => (
+                <tr key={source.id}>
+                  <td className="cell-title">{source.name}</td>
+                  <td className="cell-url" title={source.url}>
+                    {source.url}
+                  </td>
+                  <td>
+                    <span className={source.active ? 'status status--on' : 'status'}>
+                      <span className="status-dot" aria-hidden="true" />
+                      {source.active ? 'Sim' : 'Não'}
+                    </span>
+                  </td>
+                  {canManage && (
+                    <td className="cell-actions">
+                      <div className="row-actions">
+                        {canRegister && (
+                          <Link
+                            className="btn-quiet btn-quiet--icon"
+                            to={`/sources/${source.id}`}
+                            aria-label={`Editar ${source.name}`}
+                            title="Editar"
+                          >
+                            <Pencil size={15} strokeWidth={1.75} aria-hidden="true" />
+                          </Link>
+                        )}
+                        {canRemove && (
+                          <button
+                            type="button"
+                            className="btn-quiet btn-quiet--icon btn-quiet--danger"
+                            aria-label={`Excluir ${source.name}`}
+                            title="Excluir"
+                            onClick={() => handleDelete(source)}
+                          >
+                            <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

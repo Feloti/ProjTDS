@@ -4,8 +4,23 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import * as categoryApi from '../../api/categoryApi';
 import * as newsApi from '../../api/newsApi';
 import * as sourceApi from '../../api/sourceApi';
+import { PageHeader } from '../../components/PageHeader';
+import { StateMessage } from '../../components/StateMessage';
 import type { Category, NewsInput, Source } from '../../types/model';
 import { handleError } from '../../utils/handleError';
+
+function buildPublishedAtPayload(
+  dateValue: string,
+  originalValue: string | null,
+): string | undefined {
+  if (dateValue === '') {
+    return undefined;
+  }
+  if (originalValue && originalValue.split('T')[0] === dateValue) {
+    return originalValue;
+  }
+  return `${dateValue}T00:00:00`;
+}
 
 export function NewsRegister() {
   const { id } = useParams();
@@ -22,6 +37,7 @@ export function NewsRegister() {
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [publishedAt, setPublishedAt] = useState('');
+  const [initialPublishedAt, setInitialPublishedAt] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState('');
   const [sourceId, setSourceId] = useState('');
 
@@ -59,7 +75,8 @@ export function NewsRegister() {
             setUrl(news.url);
             setDescription(news.description ?? '');
             setImageUrl(news.imageUrl ?? '');
-            setPublishedAt(news.publishedAt ?? '');
+            setInitialPublishedAt(news.publishedAt);
+            setPublishedAt(news.publishedAt ? news.publishedAt.split('T')[0] : '');
             setCategoryId(news.category.active ? String(news.category.id) : '');
             setSourceId(news.source.active ? String(news.source.id) : '');
           }
@@ -105,8 +122,10 @@ export function NewsRegister() {
     if (imageUrl.trim() !== '') {
       payload.imageUrl = imageUrl.trim();
     }
-    if (publishedAt !== '') {
-      payload.publishedAt = publishedAt;
+
+    const publishedAtPayload = buildPublishedAtPayload(publishedAt, initialPublishedAt);
+    if (publishedAtPayload !== undefined) {
+      payload.publishedAt = publishedAtPayload;
     }
 
     setSaving(true);
@@ -125,16 +144,17 @@ export function NewsRegister() {
   }
 
   return (
-    <div>
-      <h1>{isEditing ? 'Editar notícia' : 'Nova notícia'}</h1>
+    <div className="page">
+      <PageHeader title={isEditing ? 'Editar notícia' : 'Nova notícia'} />
 
       {loading ? (
-        <p>Carregando...</p>
+        <StateMessage message="Carregando" loading />
       ) : (
-        <form onSubmit={handleSubmit}>
-          <div>
+        <form className="card form" onSubmit={handleSubmit}>
+          <div className="field">
             <label htmlFor="title">Título</label>
             <input
+              className="input"
               id="title"
               type="text"
               value={title}
@@ -143,9 +163,10 @@ export function NewsRegister() {
               required
             />
           </div>
-          <div>
+          <div className="field">
             <label htmlFor="url">URL</label>
             <input
+              className="input"
               id="url"
               type="url"
               value={url}
@@ -154,9 +175,10 @@ export function NewsRegister() {
               required
             />
           </div>
-          <div>
+          <div className="field">
             <label htmlFor="description">Descrição</label>
             <textarea
+              className="input"
               id="description"
               value={description}
               onChange={(event) => setDescription(event.target.value)}
@@ -164,9 +186,10 @@ export function NewsRegister() {
               rows={4}
             />
           </div>
-          <div>
+          <div className="field">
             <label htmlFor="imageUrl">URL da imagem</label>
             <input
+              className="input"
               id="imageUrl"
               type="url"
               value={imageUrl}
@@ -174,18 +197,20 @@ export function NewsRegister() {
               maxLength={1000}
             />
           </div>
-          <div>
+          <div className="field">
             <label htmlFor="publishedAt">Data de publicação</label>
             <input
+              className="input"
               id="publishedAt"
               type="date"
               value={publishedAt}
               onChange={(event) => setPublishedAt(event.target.value)}
             />
           </div>
-          <div>
+          <div className="field">
             <label htmlFor="categoryId">Categoria</label>
             <select
+              className="select"
               id="categoryId"
               value={categoryId}
               onChange={(event) => setCategoryId(event.target.value)}
@@ -199,9 +224,10 @@ export function NewsRegister() {
               ))}
             </select>
           </div>
-          <div>
+          <div className="field">
             <label htmlFor="sourceId">Fonte</label>
             <select
+              className="select"
               id="sourceId"
               value={sourceId}
               onChange={(event) => setSourceId(event.target.value)}
@@ -215,11 +241,13 @@ export function NewsRegister() {
               ))}
             </select>
           </div>
-          <div>
-            <button type="submit" disabled={saving}>
-              {saving ? 'Carregando...' : 'Salvar'}
-            </button>{' '}
-            <Link to="/news">Cancelar</Link>
+          <div className="form-actions">
+            <button className="btn btn-primary" type="submit" disabled={saving}>
+              {saving ? 'Carregando' : 'Salvar'}
+            </button>
+            <Link className="link-cancel" to="/news">
+              Cancelar
+            </Link>
           </div>
         </form>
       )}

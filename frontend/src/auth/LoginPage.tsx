@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { SyntheticEvent } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { handleError } from '../utils/handleError';
 
@@ -30,35 +30,44 @@ export function LoginPage() {
   }
 
   return (
-    <main>
-      <h1>Login</h1>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="email">E-mail</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor="password">Senha</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <button type="submit" disabled={loading}>
-            {loading ? 'Carregando...' : 'Entrar'}
+    <main className="login-page">
+      <div className="login-panel">
+        <header className="login-head">
+          <h1 className="login-title">
+            News Aggregator<span className="login-dot">.</span>
+          </h1>
+        </header>
+        <form className="login-form" onSubmit={handleSubmit}>
+          <div className="field">
+            <label htmlFor="email">E-mail</label>
+            <input
+              className="input"
+              id="email"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="password">Senha</label>
+            <input
+              className="input"
+              id="password"
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
+          </div>
+          <button className="btn btn-primary btn-block" type="submit" disabled={loading}>
+            {loading ? 'Carregando' : 'Entrar'}
           </button>
-        </div>
-      </form>
+        </form>
+        <p className="login-switch">
+          Não tem uma conta? <Link to="/register">Cadastre-se</Link>
+        </p>
+      </div>
     </main>
   );
 }

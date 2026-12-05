@@ -17,7 +17,7 @@ function isAuthEndpoint(url?: string): boolean {
     return false;
   }
   const path = url.split('?')[0];
-  return path === '/oauth/token' || path === '/tokens/revoke';
+  return path === '/oauth/token' || path === '/tokens/revoke' || path === '/auth/register';
 }
 
 function isTokenExpired(token: string): boolean {
@@ -31,7 +31,7 @@ function isTokenExpired(token: string): boolean {
 
 function clearSessionAndRedirect(): void {
   localStorage.removeItem(TOKEN_KEY);
-  if (window.location.pathname !== '/login') {
+  if (window.location.pathname !== '/login' && window.location.pathname !== '/register') {
     window.location.href = '/login';
   }
 }

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import * as sourceApi from '../../api/sourceApi';
+import { PageHeader } from '../../components/PageHeader';
+import { StateMessage } from '../../components/StateMessage';
 import { handleError } from '../../utils/handleError';
 
 export function SourceRegister() {
@@ -75,16 +77,17 @@ export function SourceRegister() {
   }
 
   return (
-    <div>
-      <h1>{isEditing ? 'Editar fonte' : 'Nova fonte'}</h1>
+    <div className="page">
+      <PageHeader title={isEditing ? 'Editar fonte' : 'Nova fonte'} />
 
       {loading ? (
-        <p>Carregando...</p>
+        <StateMessage message="Carregando" loading />
       ) : (
-        <form onSubmit={handleSubmit}>
-          <div>
+        <form className="card form" onSubmit={handleSubmit}>
+          <div className="field">
             <label htmlFor="name">Nome</label>
             <input
+              className="input"
               id="name"
               type="text"
               value={name}
@@ -93,9 +96,10 @@ export function SourceRegister() {
               required
             />
           </div>
-          <div>
+          <div className="field">
             <label htmlFor="url">URL</label>
             <input
+              className="input"
               id="url"
               type="url"
               value={url}
@@ -104,20 +108,22 @@ export function SourceRegister() {
               required
             />
           </div>
-          <div>
-            <label htmlFor="active">Ativo</label>
+          <div className="field field--check">
             <input
               id="active"
               type="checkbox"
               checked={active}
               onChange={(event) => setActive(event.target.checked)}
             />
+            <label htmlFor="active">Fonte ativa</label>
           </div>
-          <div>
-            <button type="submit" disabled={saving}>
-              {saving ? 'Carregando...' : 'Salvar'}
-            </button>{' '}
-            <Link to="/sources">Cancelar</Link>
+          <div className="form-actions">
+            <button className="btn btn-primary" type="submit" disabled={saving}>
+              {saving ? 'Carregando' : 'Salvar'}
+            </button>
+            <Link className="link-cancel" to="/sources">
+              Cancelar
+            </Link>
           </div>
         </form>
       )}

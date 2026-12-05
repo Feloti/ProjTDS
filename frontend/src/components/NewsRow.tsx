@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ExternalLink } from 'lucide-react';
 import type { News } from '../types/model';
 
 interface NewsRowProps {
@@ -11,7 +12,8 @@ function formatPublishedAt(publishedAt: string | null): string {
   if (!publishedAt) {
     return '-';
   }
-  const parts = publishedAt.split('-');
+  const [datePart] = publishedAt.split('T');
+  const parts = datePart.split('-');
   if (parts.length !== 3) {
     return publishedAt;
   }
@@ -23,20 +25,33 @@ export function NewsRow({ news, onRead, children }: NewsRowProps) {
 
   return (
     <tr>
-      <td>
+      <td className="cell-title">
         <a
+          className="news-link"
           href={news.url}
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => onRead?.(news)}
         >
-          {news.title}
+          <span>{news.title}</span>
+          <ExternalLink
+            size={14}
+            strokeWidth={1.75}
+            className="news-link-icon"
+            aria-hidden="true"
+          />
         </a>
       </td>
-      <td>{news.source.name}</td>
-      <td>{news.category.name}</td>
-      <td>{formatPublishedAt(news.publishedAt)}</td>
-      {hasActions && <td>{children}</td>}
+      <td className="cell-source">{news.source.name}</td>
+      <td className="cell-category">
+        <span className="tag">{news.category.name}</span>
+      </td>
+      <td className="cell-date">{formatPublishedAt(news.publishedAt)}</td>
+      {hasActions && (
+        <td className="cell-actions">
+          <div className="row-actions">{children}</div>
+        </td>
+      )}
     </tr>
   );
 }

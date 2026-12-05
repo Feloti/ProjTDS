@@ -1,9 +1,9 @@
-
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { LoginPage } from './auth/LoginPage';
 import { PrivateRoute } from './auth/PrivateRoute';
-import { Navbar } from './components/Navbar';
+import { RegisterPage } from './auth/RegisterPage';
+import { Sidebar } from './components/Sidebar';
 import { CategoryRegister } from './pages/categories/CategoryRegister';
 import { CategorySearch } from './pages/categories/CategorySearch';
 import { FavoritesPage } from './pages/favorites/FavoritesPage';
@@ -20,12 +20,12 @@ import { SourceSearch } from './pages/sources/SourceSearch';
 
 function Layout() {
   return (
-    <>
-      <Navbar />
-      <main>
+    <div className="app-shell">
+      <Sidebar />
+      <main className="app-main">
         <Outlet />
       </main>
-    </>
+    </div>
   );
 }
 
@@ -40,6 +40,7 @@ function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
 
           <Route element={<Layout />}>
             <Route
@@ -61,7 +62,7 @@ function App() {
             <Route
               path="/news"
               element={
-                <PrivateRoute roles={['ROLE_SEARCH_NEWS']}>
+                <PrivateRoute roles={['ROLE_REGISTER_NEWS', 'ROLE_REMOVE_NEWS']}>
                   <NewsSearch />
                 </PrivateRoute>
               }
@@ -85,7 +86,7 @@ function App() {
             <Route
               path="/categories"
               element={
-                <PrivateRoute roles={['ROLE_SEARCH_CATEGORY']}>
+                <PrivateRoute roles={['ROLE_REGISTER_CATEGORY', 'ROLE_REMOVE_CATEGORY']}>
                   <CategorySearch />
                 </PrivateRoute>
               }
@@ -109,7 +110,7 @@ function App() {
             <Route
               path="/sources"
               element={
-                <PrivateRoute roles={['ROLE_SEARCH_SOURCE']}>
+                <PrivateRoute roles={['ROLE_REGISTER_SOURCE', 'ROLE_REMOVE_SOURCE']}>
                   <SourceSearch />
                 </PrivateRoute>
               }

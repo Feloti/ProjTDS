@@ -11,6 +11,7 @@ interface AuthContextData {
   name: string | null;
   authorities: string[];
   login: (email: string, password: string) => Promise<void>;
+  register: (userName: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   hasPermission: (permission: string) => boolean;
 }
@@ -55,6 +56,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(data.access_token);
   }
 
+  async function register(userName: string, email: string, password: string): Promise<void> {
+    await authApi.register(userName, email, password);
+    await login(email, password);
+  }
+
   async function logout(): Promise<void> {
     try {
       await authApi.logout();
@@ -71,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ token, userId, name, authorities, login, logout, hasPermission }}
+      value={{ token, userId, name, authorities, login, register, logout, hasPermission }}
     >
       {children}
     </AuthContext.Provider>
