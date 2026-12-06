@@ -1,6 +1,6 @@
 package com.newsaggregator.service;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -80,9 +80,9 @@ public class NewsService {
         return newsDAO.update(news);
     }
 
-    public void updatePublishedAt(Long id, LocalDate publishedAt) {
+    public void updatePublishedAt(Long id, LocalDateTime publishedAt) {
         if (publishedAt == null) {
-            throw new BusinessException("A data de publicação é obrigatória (formato yyyy-MM-dd)");
+            throw new BusinessException("A data de publicação é obrigatória (formato yyyy-MM-ddTHH:mm:ss)");
         }
         News news = findById(id);
         news.setPublishedAt(publishedAt);

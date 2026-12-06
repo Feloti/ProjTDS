@@ -102,12 +102,12 @@ public class NewsDAO {
             params.put("sourceId", filter.getSourceId());
         }
         if (filter.getStartDate() != null) {
-            where.append(" AND n.publishedAt >= :startDate");
-            params.put("startDate", filter.getStartDate());
+            where.append(" AND n.publishedAt >= :startDateTime");
+            params.put("startDateTime", filter.getStartDate().atStartOfDay());
         }
         if (filter.getEndDate() != null) {
-            where.append(" AND n.publishedAt <= :endDate");
-            params.put("endDate", filter.getEndDate());
+            where.append(" AND n.publishedAt < :endDateTime");
+            params.put("endDateTime", filter.getEndDate().plusDays(1).atStartOfDay());
         }
         if (categoryIds != null) {
             where.append(" AND n.category.id IN :categoryIds");

@@ -39,12 +39,14 @@ public class AuthService {
     }
 
     public User authenticate(String email, String password) {
+        String normalizedEmail = email != null ? email.trim().toLowerCase() : "";
         try {
-            authenticationManager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(email, password));
+            authenticationManager.authenticate(
+                UsernamePasswordAuthenticationToken.unauthenticated(normalizedEmail, password));
         } catch (AuthenticationException ex) {
             throw new BusinessException("E-mail ou senha inválidos");
         }
-        return userDAO.findByEmail(email)
+        return userDAO.findByEmail(normalizedEmail)
             .orElseThrow(() -> new BusinessException("E-mail ou senha inválidos"));
     }
 
@@ -101,4 +103,3 @@ public class AuthService {
         return refreshTokenSeconds;
     }
 }
-

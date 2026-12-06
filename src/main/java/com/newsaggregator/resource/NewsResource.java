@@ -1,6 +1,6 @@
 package com.newsaggregator.resource;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -66,7 +66,7 @@ public class NewsResource {
     @PutMapping("/{id}/published-at")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAuthority('ROLE_REGISTER_NEWS')")
-    public void updatePublishedAt(@PathVariable Long id, @RequestBody LocalDate publishedAt) {
+    public void updatePublishedAt(@PathVariable Long id, @RequestBody LocalDateTime publishedAt) {
         newsService.updatePublishedAt(id, publishedAt);
     }
 
@@ -77,4 +77,3 @@ public class NewsResource {
         newsService.delete(id);
     }
 }
-

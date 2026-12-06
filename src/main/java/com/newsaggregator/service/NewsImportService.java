@@ -1,7 +1,6 @@
 package com.newsaggregator.service;
 
 import java.net.URI;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
@@ -184,17 +183,17 @@ public class NewsImportService {
         return null;
     }
 
-    private LocalDate parseDate(String pubDate) {
+    private LocalDateTime parseDate(String pubDate) {
         if (pubDate != null) {
             try {
                 return LocalDateTime.parse(pubDate.trim(), PUB_DATE_FORMAT)
                     .atOffset(ZoneOffset.UTC)
                     .atZoneSameInstant(BRAZIL_ZONE)
-                    .toLocalDate();
+                    .toLocalDateTime();
             } catch (DateTimeParseException ex) {
             }
         }
-        return LocalDate.now();
+        return LocalDateTime.now(BRAZIL_ZONE);
     }
 
     private String imageOrNull(String imageUrl) {

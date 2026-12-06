@@ -6,14 +6,19 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import com.newsaggregator.config.property.NewsAggregatorProperty;
+import com.newsaggregator.model.dto.RegisterRequest;
 import com.newsaggregator.model.dto.TokenResponse;
+import com.newsaggregator.model.dto.UserResponse;
 import com.newsaggregator.model.entities.User;
 import com.newsaggregator.service.AuthService;
+import com.newsaggregator.service.UserService;
 
 @RestController
 public class AuthResource {
@@ -21,11 +26,19 @@ public class AuthResource {
     private static final String REFRESH_COOKIE = "refreshToken";
 
     private final AuthService authService;
+    private final UserService userService;
     private final boolean cookieSecure;
 
-    public AuthResource(AuthService authService, NewsAggregatorProperty property) {
+    public AuthResource(AuthService authService, UserService userService, NewsAggregatorProperty property) {
         this.authService = authService;
+        this.userService = userService;
         this.cookieSecure = property.isCookieSecure();
+    }
+
+    @PostMapping("/auth/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    public UserResponse register(@Valid @RequestBody RegisterRequest request) {
+        return userService.register(request);
     }
 
     @PostMapping(path = "/oauth/token", params = "grant_type=password")
@@ -63,4 +76,3 @@ public class AuthResource {
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 }
-

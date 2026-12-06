@@ -1,6 +1,6 @@
 package com.newsaggregator.model.entities;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,7 +15,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-
 
 @Entity
 @Table(name = "news")
@@ -54,8 +53,8 @@ public class News {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
-    @Column(name = "published_at", length = 150)
-    private LocalDate publishedAt;
+    @Column(name = "published_at")
+    private LocalDateTime publishedAt;
 
     public News() {
     }
@@ -112,12 +111,11 @@ public class News {
         this.category = category;
     }
 
-    public LocalDate getPublishedAt() {
+    public LocalDateTime getPublishedAt() {
         return publishedAt;
     }
 
-    public void setPublishedAt(LocalDate publishedAt) {
+    public void setPublishedAt(LocalDateTime publishedAt) {
         this.publishedAt = publishedAt;
     }
 }
-
